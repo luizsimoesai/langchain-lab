@@ -34,4 +34,4 @@ Then follow the cleanup steps in [Creating a new uv project](../README.md#creati
 
 | # | Tutorial | Topics |
 | --- | --- | --- |
-| – | _None yet_ | – |
+| 01 | [First agent](01-first-agent/) (draft) | `create_agent`, tools |
