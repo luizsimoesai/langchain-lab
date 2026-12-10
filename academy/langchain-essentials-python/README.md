@@ -70,3 +70,4 @@ To run code line by line, select the `.venv/bin/python` of this folder as the in
 - Lesson 5 starts MCP servers with `uvx`, which comes with uv.
 - Lesson 1 can use LangSmith Studio. Run it with `uv run langgraph dev`.
 - Some lessons use the `Chinook.db` sample database. Download it from the course repository (`python_local/Chinook.db`) into this folder. The repository's `.gitignore` ignores `*.db` files, so it will not be committed.
+- The course slides and transcripts are kept locally in `materials/` and are not committed, because they are not covered by the MIT License. Download them from the course page on LangChain Academy.
