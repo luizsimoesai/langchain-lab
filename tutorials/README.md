@@ -25,8 +25,10 @@ Create a new one with:
 
 ```bash
 cd tutorials
-uv init --app NN-short-name
+uv init --no-package --no-workspace --vcs none --author-from none NN-short-name
 ```
+
+Then follow the cleanup steps in [Creating a new uv project](../README.md#creating-a-new-uv-project).
 
 ## Index
 

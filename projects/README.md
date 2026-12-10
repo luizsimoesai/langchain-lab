@@ -34,6 +34,15 @@ projects/NN-short-name/
 
 The Python environment (`.venv`) lives in `backend/`. The frontend uses `package.json` and `node_modules`.
 
+Create the backend with:
+
+```bash
+cd projects/NN-short-name
+uv init --no-package --no-workspace --vcs none --author-from none backend
+```
+
+Then follow the cleanup steps in [Creating a new uv project](../README.md#creating-a-new-uv-project).
+
 ## Index
 
 | # | Project | Stack | Topics |
