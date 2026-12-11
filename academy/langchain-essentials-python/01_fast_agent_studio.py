@@ -5,6 +5,16 @@ Lets you chat with the SQL agent from 01_fast_agent.py in LangSmith Studio and
 watch each step of its ReAct loop. Studio can only send JSON, so the tool uses
 the module's database directly instead of runtime context.
 
+Key ideas:
+- LangSmith Studio is a visual debugger for agents. It shows the graph (the
+  model and tools loop), every message, and each tool call with its result.
+- `langgraph dev` starts a local server for the agent. langgraph.json tells
+  it which module-level `agent` to load. Studio talks to that server.
+- Studio calls the agent through the server and can only send JSON. That is
+  why this version has no runtime context: a database cannot travel as JSON.
+- With `LANGSMITH_TRACING=true`, LangChain sends each step to LangSmith, and
+  Studio shows the full trace: prompts, tokens and time.
+
 Run with `uv run langgraph dev` (see langgraph.json). Needs `OPENROUTER_API_KEY`
 and `LANGSMITH_API_KEY` in `.env`, and `Chinook.db` in this folder.
 """

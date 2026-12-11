@@ -5,6 +5,19 @@ Builds a ReAct agent that answers questions about the Chinook music store
 database. It gets a single tool, `execute_sql`, and no schema: it must discover
 the tables, write SQL queries, and fix its own mistakes when a query fails.
 
+Key ideas:
+- ReAct means Reasoning and Acting. The agent runs in a loop: the model
+  reasons about the request, calls a tool, reads the result (an observation),
+  and repeats until it can give a final answer.
+- `create_agent` builds this agent in a few lines. It runs on LangGraph, which
+  adds persistence, streaming, interrupts, tracing and deployment.
+- Runtime context gives tools what they need at run time, such as the
+  database, without global variables.
+- When a tool returns an error as text, the model reads it and tries again.
+  This is how the agent corrects its own SQL.
+- The agent does not remember the schema between calls. Memory comes in
+  lesson 6.
+
 Run with `uv run python 01_fast_agent.py`. Needs `OPENROUTER_API_KEY` in `.env`
 and `Chinook.db` in this folder (see README).
 """
