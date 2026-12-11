@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "fast_agent": "./01_fast_agent_studio.py:agent"
+  },
+  "env": ".env"
+}

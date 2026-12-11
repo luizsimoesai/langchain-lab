@@ -22,6 +22,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "mypy>=2.4.1",
+    "ruff>=0.17.7",
 ]
 
 [tool.uv]
@@ -32,3 +34,28 @@ constraint-dependencies = [
     "pygments>=2.20.0",
     "gitpython>=3.1.47",
 ]
+
+# Own Ruff config so the root's `extend-exclude = ["academy"]` does not
+# hide diagnostics here. Lighter rules than the root (no docstring checks).
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade: modern Python syntax
+    "B",    # flake8-bugbear: likely bugs
+    "SIM",  # flake8-simplify: simpler code
+]
+ignore = [
+    "E501",  # line length
+]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["[0-9][0-9]_*.py"]  # every lesson file
+disallow_untyped_defs = true
+
+# Helpers copied from the course repository; not type-checked.
+[[tool.mypy.overrides]]
+module = ["sql_db", "env_utils"]
+ignore_errors = true
