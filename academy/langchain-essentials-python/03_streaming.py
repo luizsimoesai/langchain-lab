@@ -5,8 +5,8 @@ Runs the same comedian agent with `invoke` (no streaming) and with the two
 most common stream modes, `values` and `messages`. Then a weather tool sends
 its own progress updates with the `custom` mode, mixed with `values`.
 Each example is shown twice, in the course's format (v1) and in the format of
-the current docs (v2), and the last section tries the newer, experimental
-`stream_events` API (v3), to follow how streaming is changing in the library.
+the current docs (v2), to follow how streaming is changing in the library. The
+last section streams the model's tokens and the tool events in one loop.
 
 Key ideas:
 - Streaming reduces latency: the user sees data as soon as it exists, instead
@@ -23,8 +23,7 @@ Key ideas:
   came from.
 - Output formats: v1 (the course, still the default) gives plain data or
   `(mode, data)` tuples. v2 (current docs) always gives a dict with `type`,
-  `ns` and `data`. v3 (`stream_events`, experimental) gives one stream per
-  message or tool call.
+  `ns` and `data`. v3 (`stream_events`) was an experiment, now deprecated.
 
 Run with `uv run python 03_streaming.py`. Needs `OPENROUTER_API_KEY` in `.env`.
 """
@@ -32,6 +31,7 @@ Run with `uv run python 03_streaming.py`. Needs `OPENROUTER_API_KEY` in `.env`.
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
+from langchain.messages import AIMessageChunk
 from langchain.tools import ToolRuntime, tool
 
 load_dotenv()
@@ -167,25 +167,42 @@ if __name__ == "__main__":
         elif part["type"] == "values":
             print(f"values: {len(part['data']['messages'])} messages")
 
-    # --- 5. Newer: stream_events (v3) ---
+    # --- 5. Tokens and tool events together (current docs, not in the course) ---
 
-    # * Instead of raw chunks, v3 gives one object per model message or tool
-    # * call, each with its own stream. `interleave` yields them in the order
-    # * they happen, and `stream.output` holds the final state.
-    # ! v3 is experimental (it prints a LangChainBetaWarning) and may change.
-    stream = weather_agent.stream_events(
+    # * The "tools" mode sends an event when each tool call starts, finishes or
+    # * fails. With "messages", one loop shows everything the agent is doing.
+    for part in weather_agent.stream(
         {"messages": [{"role": "user", "content": "What is the weather in SF?"}]},
-        version="v3",
-    )
-    for kind, item in stream.interleave("messages", "tool_calls"):
-        if kind == "messages":
-            for text in item.text:  # tokens of this message
-                print(text, end="", flush=True)
-            print()
-        elif kind == "tool_calls":
-            print(f"[tool call: {item.tool_name}]")
-    if stream.output:  # typed as optional, so check it first
-        print(stream.output["messages"][-1].text)
+        stream_mode=["messages", "tools"],
+        version="v2",
+    ):
+        if part["type"] == "messages":
+            token, _metadata = part["data"]
+            # "messages" also sends each tool's ToolMessage. Keep only the
+            # model's tokens.
+            if isinstance(token, AIMessageChunk):
+                print(token.text, end="", flush=True)
+        elif part["type"] == "tools":
+            event = part["data"]
+            if event["event"] == "tool-started":
+                print(f"[tool started: {event['tool_name']}]")
+            elif event["event"] == "tool-finished":
+                print("[tool finished]")
+    print()
+
+    # ! History: `stream_events(version="v3")` did this with one object per
+    # ! message or tool call. It is deprecated since LangGraph 1.3 and will be
+    # ! removed in 1.4. The loop above replaces it.
+    # // stream = weather_agent.stream_events(
+    # //     {"messages": [{"role": "user", "content": "What is the weather in SF?"}]},
+    # //     version="v3",
+    # // )
+    # // for kind, item in stream.interleave("messages", "tool_calls"):
+    # //     if kind == "messages":
+    # //         for text in item.text:
+    # //             print(text, end="", flush=True)
+    # //     elif kind == "tool_calls":
+    # //         print(f"[tool call: {item.tool_name}]")
 
     # TODO: Try other modes and queries. For example, keep both modes but
     # TODO: print only the custom data, in v1 and in v2.
