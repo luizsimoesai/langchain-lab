@@ -53,3 +53,7 @@ Add `OPENROUTER_API_KEY` to the root `.env`, then from the repository root:
 ```bash
 uv run python notes/raven-1/raven_demo.py
 ```
+
+## Next: does it hold for other mistakes?
+
+[`break-the-agent/`](break-the-agent/) plants eight known mistakes in a LangChain agent and compares vague, medium and specific questions.
