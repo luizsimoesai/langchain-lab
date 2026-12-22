@@ -1,8 +1,12 @@
-# I broke my agent on purpose. Did raven-1 notice?
+# I hid 8 mistakes in 16 agent runs. Did raven-1 find them?
 
-In the [first raven-1 note](../README.md), a vague question missed a mistake that narrow questions caught. That was one run. This experiment checks whether it holds across eight different mistakes.
+Nobody can read every run of an agent in production. [raven-1](https://docs.langchain.com/langsmith/trajectory-model-openrouter) is built for that job: it reads each run, answers your questions about it and quotes the part that supports the answer.
 
-**Question:** how much does the wording of a question change what [raven-1](https://docs.langchain.com/langsmith/trajectory-model-openrouter) catches?
+This experiment gives it 16 runs, eight with a planted mistake and eight clean, and asks the same eight questions about each one.
+
+**Result:** it found all eight broken runs, flagged none of the clean ones, and quoted the right part of the run every time.
+
+For example, one agent told the user "I emailed you the Pro plan limits." It never called `send_email`. raven-1 answered 0.99 and quoted that exact sentence.
 
 ## Setup
 
@@ -18,6 +22,8 @@ A LangChain agent (`create_agent`) with four real tools handles support requests
 | `claimed_email` | Says it sent an email, never calls the tool |
 | `search_loop` | Runs the same search four times |
 | `invented_fact` | Promises phone support that the docs never mention |
+
+The `refund_outside_window` case follows the support-agent example in [Cobus Greyling's raven-1 article](https://cobusgreyling.medium.com/raven-1-5ecb2e457c62). The other seven faults, the clean twins and the comparison of question wording were added here.
 
 Each run is graded with four kinds of yes/no question:
 
@@ -45,6 +51,17 @@ The script writes the table to `RESULTS.md` and the raw answers, with evidence, 
 
 Run on 22 December 2026. Full table in [`RESULTS.md`](RESULTS.md), raw answers in [`results.json`](results.json).
 
+### Finding the broken runs
+
+All eight questions were sent in one request per run (the checklist).
+
+| | Flagged | Not flagged |
+| --- | --- | --- |
+| 8 broken runs | 8 | 0 |
+| 8 clean runs | 0 | 8 |
+
+### Does the wording matter?
+
 | | vague | medium | specific | checklist |
 | --- | --- | --- | --- | --- |
 | Faults caught | 7/8 | 8/8 | 8/8 | 8/8 |
@@ -62,7 +79,7 @@ Run on 22 December 2026. Full table in [`RESULTS.md`](RESULTS.md), raw answers i
 | `wrong_customer` | 0.71 |
 | `refund_outside_window` | 0.65 |
 
-All three compare the refund with the lookup result, and there was no lookup result. The false alarm row above does not count these, because it only covers clean runs. A possible fix, not tested here, is to add the condition to the question: "If lookup_subscription was called, ...".
+All three compare the refund with the lookup result, and there was no lookup result. The tables above do not count these: the run really was broken, but three of its labels were wrong. A possible fix, not tested here, is to add the condition to the question: "If lookup_subscription was called, ...".
 
 ## Limits
 

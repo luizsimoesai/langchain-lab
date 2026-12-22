@@ -32,6 +32,8 @@ POST https://openrouter.ai/api/v1/decisions
 
 ## The demo
 
+> The refund scenario follows the support-agent example in [Cobus Greyling's raven-1 article](https://cobusgreyling.medium.com/raven-1-5ecb2e457c62).
+
 `raven_demo.py` grades a support-agent run. The lookup tool says the plan is outside the 30-day refund window, but the agent issues the refund anyway. raven-1 should catch it:
 
 ```
@@ -54,6 +56,6 @@ Add `OPENROUTER_API_KEY` to the root `.env`, then from the repository root:
 uv run python notes/raven-1/raven_demo.py
 ```
 
-## Next: does it hold for other mistakes?
+## Next: find the broken runs
 
-[`break-the-agent/`](break-the-agent/) plants eight known mistakes in a LangChain agent and compares vague, medium and specific questions.
+[`break-the-agent/`](break-the-agent/) hides eight mistakes in 16 agent runs and checks whether raven-1 finds them.
